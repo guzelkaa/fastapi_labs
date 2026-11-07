@@ -1,22 +1,26 @@
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
-from database.connection import conn
+from contextlib import asynccontextmanager
+from database.connection import initialize_database
 from routes.users import user_router
 from routes.events import event_router
 import uvicorn
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await initialize_database()
+    yield
+
+
 app = FastAPI(
     title="Планировщик Кумушбаевой",
-    description="API для планирования событий с БД SQLite"
+    description="API для планирования событий с БД MongoDB",
+    lifespan=lifespan
 )
 
 app.include_router(user_router, prefix="/user")
 app.include_router(event_router, prefix="/event")
-
-
-@app.on_event("startup")
-def on_startup():
-    conn()
 
 
 @app.get("/")
