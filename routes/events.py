@@ -2,6 +2,7 @@ from beanie import PydanticObjectId
 from fastapi import APIRouter, HTTPException, status
 from database.connection import Database
 from models.events import Event, EventUpdate
+from logger import logger
 from typing import List
 
 event_router = APIRouter(tags=["Events"])
@@ -28,6 +29,7 @@ async def retrieve_event(id: PydanticObjectId) -> Event:
 @event_router.post("/new")
 async def create_event(body: Event) -> dict:
     await event_database.save(body)
+    logger.info(f"Создано событие: {body.title}")
     return {"message": f"Событие '{body.title}' успешно создано"}
 
 
@@ -50,4 +52,5 @@ async def delete_event(id: PydanticObjectId) -> dict:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Событие с id={id} не найдено"
         )
+    logger.info(f"Удалено событие с id={id}")
     return {"message": f"Событие с id={id} удалено"}
